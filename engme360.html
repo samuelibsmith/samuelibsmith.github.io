@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <header class="site-header"><nav class="nav container">
@@ -53,6 +53,8 @@
       <a href="#project-1">project 1</a>
       <a href="#plotter-exercise">plotter exercise</a>
       <a href="#sticker-exercise">sticker exercise</a>
+      <a href="#cart-design">cart design</a>
+      <a href="#mechanism-design">mechanism design</a>
     </nav>
 
     <section id="overview" class="case-section">
@@ -259,9 +261,275 @@
         </div>
       </div>
 
+    </section>
+
+    <section id="cart-design" class="case-section">
+      <div class="case-section__header">
+        <div class="case-section__index">02 / PROJECT</div>
+        <div>
+          <h2>Project 2 - Cart Design: Motor Speed Control</h2>
+          <p class="case-section__intro">In this project, I worked with my design team to build a simple cart to transport an unsupported and unfixed 2020 aluminum extrusion bar as quickly as possible without tipping it.</p>
+        </div>
+      </div>
+
+      <div class="case-copy">
+        <p><strong>Goal:</strong> Transport a 1-foot vertical prismatic bar 5–10 ft and back, stop to stop, supported at its bottom face only, without toppling, in the minimum time.</p>
+      </div>
+
+      <div class="case-two-col case-two-col--plotter-details">
+        <div>
+          <p class="case-field-label">Objectives</p>
+          <ul class="case-list">
+            <li>Derive the bar's tipping limit analytically.</li>
+            <li>Validate the limit with a multibody motion simulation.</li>
+            <li>Size the wheels and velocity profile from the motor's speed limit.</li>
+            <li>Implement proportional motor speed control on the Arduino.</li>
+            <li>Build and test a physical prototype.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="case-field-label">Constraints</p>
+          <ul class="case-list">
+            <li>Bar supported at its bottom face only: no glue, fasteners, or side supports.</li>
+            <li>5–10 ft out and back, stop to stop; the competition distance is given on the day, so the Arduino sketch has to be reprogrammable on the fly.</li>
+            <li>12 V gear motor, with a 240 rpm maximum assumed in simulation.</li>
+            <li>Foam board and 3D-printed parts, with O-ring wheels.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">Stage 1 — Theoretical Acceleration</p>
+        <div class="case-copy">
+          <p>Using a simplified model of the bar and cart, the maximum acceleration can be calculated by simultaneously solving the sum of forces in the x-direction and the sum of moments about the center of gravity. This assumes that the static friction will not be exceeded and that the center of mass is located exactly at the center of the beam. Real 2020 aluminum extrusion has a slight radius to its corners, but in my analysis they are assumed to be exact.</p>
+          <p>As the goal is to maximize acceleration, turning the beam 45 degrees increases the maximum acceleration, as it increases its effective width.</p>
+        </div>
+        <div class="case-figure case-figure--labeled">
+          <img src="images/cart-fbd.png" alt="Free-body diagram of the 1-foot bar on the accelerating platform, showing weight at the center of gravity, friction at the base, and front and back reaction forces">
+          <div class="case-figure__caption"><span>FIGURE / 01</span><small>Simplified extended free-body diagram. The reaction force at the front corner reaches zero at the maximum acceleration.</small></div>
+        </div>
+        <p class="case-result"><strong>Result:</strong> Maximum theoretical acceleration = 2.683 ft/s². With the bar turned 45 degrees, a = 3.795 ft/s².</p>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">Stage 2 — Assembly Creation (SolidWorks)</p>
+        <div class="case-copy">
+          <p>This simplified model can easily be recreated in SolidWorks with a rectangular prism and platform model. The bar and platform are mated using one line-to-line mate and two point-to-plane mates. This removes exactly 6 degrees of freedom from the assembly and does not over-constrain the model. Additionally, the point-to-plane mate between the surface of the platform and the corner of the bar can be used to measure the contact forces.</p>
+        </div>
+        <div class="case-figure case-figure--labeled">
+          <img src="images/cart-stage2-assembly.png" alt="Simplified SolidWorks assembly of the bar standing on the platform above the floor">
+          <div class="case-figure__caption"><span>FIGURE / 02</span><small>Simplified SolidWorks assembly: platform, bar, and floor.</small></div>
+        </div>
+        <p class="case-result"><strong>Result:</strong> A simplified model that can be used for additional analysis and simulation.</p>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">Stage 3 — Motion Model</p>
+        <div class="case-copy">
+          <p>To determine the maximum acceleration using the simulation, I ran a motion study in which I applied a linear motor to the platform and measured the reaction force at the front corner of the bar. By adjusting the speed of the motor, I found the maximum acceleration at the point where the reaction force was zero. While the bar would not visually fall, a negative reaction force indicated that the bar would have fallen in real life.</p>
+        </div>
+        <div class="case-figure case-figure--labeled">
+          <img src="images/cart-motion-reaction.png" alt="Motion study plot of the front-corner reaction force over time">
+          <div class="case-figure__caption"><span>FIGURE / 03</span><small>Front-corner reaction force during the motion study. The tipping threshold is where this force reaches zero.</small></div>
+        </div>
+        <p class="case-result"><strong>Result:</strong> Simulated tipping acceleration = 3.83 ft/s², vs. Stage 1 theory = 3.79 ft/s². The two closely agree. With better graph visuals from SolidWorks, I could have made an even more detailed prediction using the simulation.</p>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">Stage 4 — Rotary Motor and Wheels</p>
+        <div class="case-copy">
+          <p>While verifying the analytical acceleration calculation is useful, the important component of the simulation is the translation of rotary motion of the wheels into linear motion of the platform. To achieve this, I added 4 wheels to the simulation. By removing the linear motor and driving one of the wheels with a rotary motor, the analysis could be shifted from a linear velocity profile to an angular velocity profile, similar to the one that would be coded later in the project.</p>
+          <p>To minimize the failure points of our design, we designed simple wheels and a bracket that would fix the axle to the cart. The CAD model as well as our final cart design are shown in the pictures below.</p>
+        </div>
+        <div class="case-figure-grid case-figure-grid--plotter">
+          <div class="case-figure">
+            <div class="case-figure__inner">
+              <img src="images/cart-cad-top.png" alt="Top view of the cart CAD model showing the platform, wheels, and axle brackets">
+              <div class="case-figure__label"><span>IMAGE / 04</span><small>Cart CAD model, top view</small></div>
+            </div>
+          </div>
+          <div class="case-figure">
+            <div class="case-figure__inner">
+              <img src="images/cart-final-top.jpg" alt="Top view of the finished cart with red 3D-printed wheels and the drive motor fitted">
+              <div class="case-figure__label"><span>IMAGE / 05</span><small>Final cart design, top view</small></div>
+            </div>
+          </div>
+        </div>
+        <p class="case-result"><strong>Result:</strong> A four-wheel layout with simple wheels and axle brackets, carried forward into the physical build.</p>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">Stage 5 — Optimal Velocity Profile</p>
+        <div class="case-copy">
+          <p>The final step of the simulation component of this project is to determine the wheel size and specifications. Using the manufacturer maximum motor RPM and our maximum acceleration, we calculated that the minimum wheel diameter necessary would be 5.88 in. Additionally, the ideal velocity profile for a 10 ft run could be determined using the same maximum acceleration from Stages 1 and 3.</p>
+          <p>By applying the computed ideal velocity profile to the motor, we can validate the results in the SolidWorks simulation to check that the max force on the bar is not exceeded.</p>
+        </div>
+        <div class="case-figure-grid case-figure-grid--plotter">
+          <div class="case-figure case-figure--span2">
+            <div class="case-figure__inner">
+              <video controls playsinline preload="none" poster="images/cart-simulation-poster.jpg" aria-label="SolidWorks motion simulation of the cart running the optimal velocity profile with the bar upright">
+                <source src="images/cart-simulation.mp4" type="video/mp4">
+              </video>
+              <div class="case-figure__label"><span>VIDEO / 06</span><small>SolidWorks motion simulation of the optimal velocity profile, bar upright throughout</small></div>
+            </div>
+          </div>
+        </div>
+        <p class="case-result"><strong>Result:</strong> Predicted minimum cycle time, 10 ft and back = 6.49 s. Wheel diameter = 5.88 in. Peak velocity = 6.16 ft/s.</p>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">Stage Summary</p>
+        <table class="case-table">
+          <thead>
+            <tr><th>Stage</th><th>Question it answered</th><th>Key result</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1. Theoretical acceleration</td><td>Tipping limit from analysis</td><td>2.683 ft/s²; 3.795 ft/s² with the bar at 45 degrees</td></tr>
+            <tr><td>2. Assembly creation</td><td>Simplified model built</td><td>Platform, bar, and floor; 6 degrees of freedom removed without over-constraining</td></tr>
+            <tr><td>3. Motion model</td><td>Tipping limit from simulation</td><td>3.83 ft/s² simulated vs. 3.79 ft/s² theory</td></tr>
+            <tr><td>4. Rotary motor &amp; wheels</td><td>Cart layout</td><td>Four wheels, simple axle brackets, rotary drive</td></tr>
+            <tr><td>5. Optimal velocity profile</td><td>Fastest safe profile</td><td>6.49 s predicted for 10 ft and back; 5.88 in wheels; 6.16 ft/s peak</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">CAD and Construction</p>
+        <div class="case-figure-grid case-figure-grid--plotter">
+          <div class="case-figure">
+            <div class="case-figure__inner">
+              <img src="images/cart-platform-drawing.png" alt="Drawing of the laser-cut cart platform with mounting holes">
+              <div class="case-figure__label"><span>IMAGE / 07</span><small>Drawing of the laser-cut platform</small></div>
+            </div>
+          </div>
+          <div class="case-figure">
+            <div class="case-figure__inner">
+              <img src="images/cart-finished-top.jpg" alt="Top of the finished cart with the Arduino and wiring fitted between the red wheels">
+              <div class="case-figure__label"><span>IMAGE / 08</span><small>Top of the finished cart</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">Arduino Code — Proportional Speed Control</p>
+        <div class="case-copy">
+          <p>To control our cart's speed profile, we wrote a proportional speed control Arduino script that would run on the Arduino attached to the cart. The current speed of the motor and cart is measured by reading pulses per second of the encoder attached to the motor. To achieve a target speed, the proportional controller compares the error between the current and target speeds and adjusts the motor output voltage using pulse width modulation, proportional to that difference in speeds by some constant. That proportionality constant, kp in the Arduino sketch below, was determined using trial and error to balance quick adjustments and precision.</p>
+        </div>
+        <div class="case-figure case-figure--labeled">
+          <img src="images/cart-arduino-code.png" alt="Arduino sketch showing the proportional controller loop comparing encoder speed with the target profile and setting the PWM output">
+          <div class="case-figure__caption"><span>FIGURE / 09</span><small>The proportional controller loop: encoder speed compared with the target profile, PWM output adjusted by the gain kp.</small></div>
+        </div>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">Testing and Iteration</p>
+        <div class="case-copy">
+          <p>The primary requirement for the project was to travel a distance of 10 ft, which was what we targeted first. Immediately, differences between the simulation and reality presented themselves. The first major difference between the model and reality was the shape of the extrusion. The rounded edges reduced the effective length, so the bar toppled more quickly. The second discrepancy was that the maximum wheel RPM under the load of the bar and driving the wheels was closer to 210, rather than the manufacturer's 240 rating. The third factor was the unevenness of the floor in the classroom where we tested it. Small bumps or dirt could cause the bar to randomly topple.</p>
+          <p>To fix the RPM issue, we adjusted the maximum RPM by running a max speed test. By running the motor at max speed for 2 seconds and reading the speed, we could get the real max RPM to recalculate the max speed and acceleration. Additionally, we added two more constants that controlled what percentage of the max speed and acceleration the cart would go. By tweaking these values, we could minimize the time. In the end, the fastest time we recorded was 8.4 s for a 10 ft run.</p>
+        </div>
+        <div class="case-figure-grid case-figure-grid--plotter">
+          <div class="case-figure case-figure--span2">
+            <div class="case-figure__inner">
+              <video controls playsinline preload="none" poster="images/cart-run-poster.jpg" aria-label="Video of the finished cart completing an out-and-back run with the bar standing upright">
+                <source src="images/cart-run.mp4" type="video/mp4">
+              </video>
+              <div class="case-figure__label"><span>VIDEO / 10</span><small>The finished cart completing an out-and-back run, bar upright throughout</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-callout">
+        <span>Results</span>
+        <p>Our fastest recorded time was 8.4 s over 10 ft and back, against a predicted time from the motion model of 6.49 s. While the bar did not stay up on every run, we achieved a success rate of about 75%. The discrepancy between the theoretical results and the real cart performance can be attributed to a few things discussed so far. Primarily, the randomness induced by the floor and the rounded edges of the bar meant that the actual speed we could reliably run the cart at was significantly reduced. On a new version, I would make a wider and longer platform, so that any bumps in the road would have minimal effects.</p>
+      </div>
+
+      <div class="case-copy" style="margin-top:20px">
+        <p><strong>My role:</strong> My role in this project focused on the design and hardware elements. The cart was based on my SolidWorks simulation, and I designed the 3D-printed wheels and axle brackets.</p>
+      </div>
+
+    </section>
+
+    <section id="mechanism-design" class="case-section">
+      <div class="case-section__header">
+        <div class="case-section__index">03 / PROJECT</div>
+        <div>
+          <h2>Project 3 - Mechanism Design: Cargo Container Door</h2>
+          <p class="case-section__intro">A four-bar linkage that opens a cargo container door from the front of the container and ends with the door sitting on top of it, clear of the container body.</p>
+        </div>
+      </div>
+
+      <div class="case-copy">
+        <p><strong>Goal:</strong> Come up with a 4-bar linkage mechanism that allows a cargo container door to open from the front and end sitting on top of the container.</p>
+      </div>
+
+      <div class="case-figure case-figure--labeled">
+        <img src="images/mechanism-door-positions.png" alt="Diagram of the red cargo container with the blue door closed at the front, points A and B, and open resting on top of the container">
+        <div class="case-figure__caption"><span>FIGURE / 01</span><small>The door in its two end positions: closed at the front of the container, and open resting on top.</small></div>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">Constraints</p>
+        <ul class="case-list">
+          <li>The door had to be the size of a real standard ISO shipping container door.</li>
+          <li>The door had to fully clear the container body.</li>
+          <li>The arms of the mechanism attached to the door had to also be attached somewhere on the container.</li>
+        </ul>
+      </div>
+
+      <div class="case-stage">
+        <p class="case-field-label">Process</p>
+        <ol class="case-steps">
+          <li>Draw the door as a single line in the open and closed states, as well as an intermediate state.</li>
+          <li>Find the axis of rotation for the arms attached to points A′ and B′ of the door by using the perpendicular bisector.</li>
+          <li>Adjust the position of the intermediate point in the door's path of motion.</li>
+          <li>Move the mechanism to check for clearance of the container body.</li>
+          <li>If the mechanism does not clear the container, redo steps 2–4.</li>
+        </ol>
+        <div class="case-copy">
+          <p>After validating the mechanism using Math Illustrations, I built the model in 3 dimensions using SolidWorks to validate the design. Using a motor and motion analysis, the motion of the door is shown below.</p>
+        </div>
+        <div class="case-figure-grid case-figure-grid--plotter">
+          <div class="case-figure">
+            <div class="case-figure__inner">
+              <img src="images/mechanism-synthesis-diagram.png" alt="Four-bar synthesis diagram showing the door positions A and B and the construction lines used to locate the arm pivots">
+              <div class="case-figure__label"><span>IMAGE / 02</span><small>Linkage synthesis geometry for the door positions</small></div>
+            </div>
+          </div>
+          <div class="case-figure">
+            <div class="case-figure__inner">
+              <img src="images/mechanism-failed-version.png" alt="Diagram of an earlier linkage layout whose door path intersects the container body">
+              <div class="case-figure__label"><span>IMAGE / 03</span><small>Failed version of the mechanism that does not clear the container</small></div>
+            </div>
+          </div>
+          <div class="case-figure case-figure--span2">
+            <div class="case-figure__inner">
+              <video controls playsinline preload="none" poster="images/mechanism-math-illustrations-poster.jpg" aria-label="Math Illustrations simulation of the four-bar linkage carrying the door from the front of the container to the top">
+                <source src="images/mechanism-math-illustrations.mp4" type="video/mp4">
+              </video>
+              <div class="case-figure__label"><span>VIDEO / 04</span><small>Math Illustrations validation: the linkage carries the door clear of the container body</small></div>
+            </div>
+          </div>
+          <div class="case-figure case-figure--span2">
+            <div class="case-figure__inner">
+              <video controls playsinline preload="none" poster="images/mechanism-solidworks-poster.jpg" aria-label="SolidWorks motion analysis of the cargo container door opening and coming to rest on top of the container">
+                <source src="images/mechanism-solidworks.mp4" type="video/mp4">
+              </video>
+              <div class="case-figure__label"><span>VIDEO / 05</span><small>SolidWorks motion analysis of the door opening onto the top of the container</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-callout">
+        <span>Results</span>
+        <p>Using 4-bar linkage design methods like the perpendicular bisector method, I was able to achieve a door design that satisfied all of the design constraints. If I were to redesign the mechanism, I would take more time to find additional solutions which did not have the axis of rotation on the edges of the container. The current layout would require a lot of torque for a motor to drive such a door.</p>
+      </div>
+
       <div class="case-callout case-callout--ongoing">
         <span>Course status</span>
-        <p>Course in progress — last updated October 2026. Further subsections will be developed throughout the semester.</p>
+        <p>Course in progress — last updated December 2026. Further subsections will be developed throughout the semester.</p>
       </div>
     </section>
   </main>
