@@ -142,8 +142,10 @@
           </div>
           <div class="case-figure">
             <div class="case-figure__inner">
-              <img src="images/1D_motion.MOV" alt="Plotter exercise image 4">
-              <div class="case-figure__label"><span>FIGURE / 04</span><small>Video showing manual 1D motion</small></div>
+              <video controls playsinline preload="none" poster="images/plotter-1d-motion-poster.jpg" aria-label="Video showing manual one-dimensional motion of the linear stage">
+                <source src="images/plotter-1d-motion.mp4" type="video/mp4">
+              </video>
+              <div class="case-figure__label"><span>VIDEO / 04</span><small>Video showing manual 1D motion</small></div>
             </div>
           </div>
         </div>
@@ -163,7 +165,7 @@
 
         <div class="case-figure case-figure--labeled">
           <img src="images/sticker-prototype-labeled.jpg" alt="Sticker cutter front and back views with labeled components: pen and knife set screws, Y-axis, user's choice of pen, double rack and pinion Z-axis, 360 cutting head, sticker paper, X-axis, and the custom pen/knife swapping end effector">
-          <div class="case-figure__caption"><span>FIGURE / 01</span><small>Completed sticker cutter, front and back views with labeled components</small></div>
+          <div class="case-figure__caption"><span>FIGURE / 01</span><small>Completed sticker cutter, front and back views with labeled components. The 2.5 degrees of freedom are X and Y linear motion plus the Z-axis pen and knife motion.</small></div>
         </div>
 
         <div class="case-copy">
@@ -202,6 +204,10 @@
               <div class="case-figure__label"><span>IMAGE / 03</span><small>Moving bed stage, with the sticker board plate fitted</small></div>
             </div>
           </div>
+        </div>
+
+        <div class="case-copy" style="margin-top:28px">
+          <p>The machine was prototyped around aluminum 2020 extrusion, with custom 3D-printed mounts designed in Onshape for the idler pulleys and NEMA-17 stepper motors driving the X and Y stages. Assembly and troubleshooting sessions brought the axes, moving bed, and pen/knife swapping end effector together into a working prototype, and a Python/OpenCV script converted an image into a G-code sequence that draws the design first, then cuts it out with a specified offset.</p>
         </div>
 
         <div class="case-two-col case-two-col--sticker-details">
@@ -293,7 +299,7 @@
             <li>Bar supported at its bottom face only: no glue, fasteners, or side supports.</li>
             <li>5–10 ft out and back, stop to stop; the competition distance is given on the day, so the Arduino sketch has to be reprogrammable on the fly.</li>
             <li>12 V gear motor, with a 240 rpm maximum assumed in simulation.</li>
-            <li>Foam board and 3D-printed parts, with O-ring wheels.</li>
+            <li>Wooden plywood board and 3D-printed parts; the wheels run without O-rings.</li>
           </ul>
         </div>
       </div>
@@ -304,7 +310,7 @@
           <p>Using a simplified model of the bar and cart, the maximum acceleration can be calculated by simultaneously solving the sum of forces in the x-direction and the sum of moments about the center of gravity. This assumes that the static friction will not be exceeded and that the center of mass is located exactly at the center of the beam. Real 2020 aluminum extrusion has a slight radius to its corners, but in my analysis they are assumed to be exact.</p>
           <p>As the goal is to maximize acceleration, turning the beam 45 degrees increases the maximum acceleration, as it increases its effective width.</p>
         </div>
-        <div class="case-figure case-figure--labeled">
+        <div class="case-figure case-figure--labeled case-figure--medium">
           <img src="images/cart-fbd.png" alt="Free-body diagram of the 1-foot bar on the accelerating platform, showing weight at the center of gravity, friction at the base, and front and back reaction forces">
           <div class="case-figure__caption"><span>FIGURE / 01</span><small>Simplified extended free-body diagram. The reaction force at the front corner reaches zero at the maximum acceleration.</small></div>
         </div>
@@ -316,7 +322,7 @@
         <div class="case-copy">
           <p>This simplified model can easily be recreated in SolidWorks with a rectangular prism and platform model. The bar and platform are mated using one line-to-line mate and two point-to-plane mates. This removes exactly 6 degrees of freedom from the assembly and does not over-constrain the model. Additionally, the point-to-plane mate between the surface of the platform and the corner of the bar can be used to measure the contact forces.</p>
         </div>
-        <div class="case-figure case-figure--labeled">
+        <div class="case-figure case-figure--labeled case-figure--medium">
           <img src="images/cart-stage2-assembly.png" alt="Simplified SolidWorks assembly of the bar standing on the platform above the floor">
           <div class="case-figure__caption"><span>FIGURE / 02</span><small>Simplified SolidWorks assembly: platform, bar, and floor.</small></div>
         </div>
@@ -341,7 +347,7 @@
           <p>While verifying the analytical acceleration calculation is useful, the important component of the simulation is the translation of rotary motion of the wheels into linear motion of the platform. To achieve this, I added 4 wheels to the simulation. By removing the linear motor and driving one of the wheels with a rotary motor, the analysis could be shifted from a linear velocity profile to an angular velocity profile, similar to the one that would be coded later in the project.</p>
           <p>To minimize the failure points of our design, we designed simple wheels and a bracket that would fix the axle to the cart. The CAD model as well as our final cart design are shown in the pictures below.</p>
         </div>
-        <div class="case-figure-grid case-figure-grid--plotter">
+        <div class="case-figure-grid case-figure-grid--plotter case-figure-grid--tall">
           <div class="case-figure">
             <div class="case-figure__inner">
               <img src="images/cart-cad-top.png" alt="Top view of the cart CAD model showing the platform, wheels, and axle brackets">
@@ -445,7 +451,7 @@
         <p>Our fastest recorded time was 8.4 s over 10 ft and back, against a predicted time from the motion model of 6.49 s. While the bar did not stay up on every run, we achieved a success rate of about 75%. The discrepancy between the theoretical results and the real cart performance can be attributed to a few things discussed so far. Primarily, the randomness induced by the floor and the rounded edges of the bar meant that the actual speed we could reliably run the cart at was significantly reduced. On a new version, I would make a wider and longer platform, so that any bumps in the road would have minimal effects.</p>
       </div>
 
-      <div class="case-copy" style="margin-top:20px">
+      <div class="case-copy case-copy--wide" style="margin-top:20px">
         <p><strong>My role:</strong> My role in this project focused on the design and hardware elements. The cart was based on my SolidWorks simulation, and I designed the 3D-printed wheels and axle brackets.</p>
       </div>
 
@@ -472,7 +478,7 @@
       <div class="case-stage">
         <p class="case-field-label">Constraints</p>
         <ul class="case-list">
-          <li>The door had to be the size of a real standard ISO shipping container door.</li>
+          <li>The door had to be the size of a real standard ISO shipping container door: 8 ft wide and 8.5 ft high.</li>
           <li>The door had to fully clear the container body.</li>
           <li>The arms of the mechanism attached to the door had to also be attached somewhere on the container.</li>
         </ul>
@@ -480,6 +486,9 @@
 
       <div class="case-stage">
         <p class="case-field-label">Process</p>
+        <div class="case-copy">
+          <p>In the skeleton model, the door is reduced to a single line and the two arms are treated as links pinned to the door and to fixed pivots on the container. Each fixed pivot has to stay the same distance from its door point in the closed, intermediate, and open positions, which is what the perpendicular bisector construction finds.</p>
+        </div>
         <ol class="case-steps">
           <li>Draw the door as a single line in the open and closed states, as well as an intermediate state.</li>
           <li>Find the axis of rotation for the arms attached to points A′ and B′ of the door by using the perpendicular bisector.</li>

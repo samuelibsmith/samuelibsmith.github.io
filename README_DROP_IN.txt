@@ -27,3 +27,27 @@ Mechanism Design (03 / PROJECT) - Cargo Container Door
   captions (title/intro were still placeholders in the document).
 - No finished-mechanism photo was in the document, so the section
   leads with the door-positions diagram instead.
+
+Revision 2026-12-15 evening (Sam's review notes)
+- Cart materials corrected: wooden plywood board and 3D-printed
+  parts, wheels without O-rings (was foam board / O-ring wheels).
+- Stage 1 and Stage 2 figures reduced to 2/3 width, centered.
+- Images 04 and 05 enlarged with taller figure cells.
+- My role text now spans the full page width.
+- Cargo door size added to constraints: 8 ft wide, 8.5 ft high.
+- Name/BUID cover in the Math Illustrations video recentered and
+  color-matched to the container rectangle.
+- Synthesis diagram replaced with Sam's higher-quality screenshot,
+  small labels removed, large letters darkened, ISO door caption kept.
+- Plotter Figure 04 fixed: the broken <img> pointing at 1D_motion.MOV
+  is now a native MP4 video (images/plotter-1d-motion.mp4, 322 KB,
+  portrait 720x1280, 2.2 s) with poster. The old 1D_motion.MOV in the
+  repo is now unreferenced; keep or delete it.
+- Main page (index.html): third photo on the ENG ME 360 project card
+  carousel changed from the 1D linear stage to the finished cart photo
+  (images/cart-finished-top.jpg, already in the package), captioned
+  "Proportional control cart".
+- Polish additions applied at Sam's approval: mechanism skeleton-model
+  explanation above the Process steps, sticker Figure 01 caption now
+  names the 2.5 degrees of freedom, and a prototyping-process
+  paragraph in the sticker section after the build photos.
